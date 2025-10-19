@@ -180,51 +180,41 @@ def separate_strings_from_dicts(elements):
     return all_strs, all_dicts
 
 
-def merge(dicts, keys_to_skip=("name",)):
-    final_dict = {}
-
+def merge(dicts, keys_to_skip=('name',)):
+    """TODO: Implement this function"""
+    merged = {}
+    
     for d in dicts:
-        if not isinstance(d, dict):
-            raise ValueError(
-                "Found '{!r}' when a dict is expected, check if our's '*.devenv.yml'"
-                " files are properly formatted.".format(d)
-            )
+        if d is None:
+            continue
+            
         for key, value in d.items():
             if key in keys_to_skip:
                 continue
-
-            if key in final_dict:
+                
+            if key not in merged:
+                # First time seeing this key, just copy the value
                 if isinstance(value, dict):
-                    final_dict[key] = merge([final_dict[key], value])
+                    merged[key] = value.copy()
                 elif isinstance(value, list):
-                    # The can be dicts inside lists `'dependencies': [{'pip': ['foo', 'bar']}]`.
-                    target_strings, target_dicts = separate_strings_from_dicts(
-                        final_dict[key]
-                    )
-                    new_strings, new_dicts = separate_strings_from_dicts(value)
-                    s = set()
-                    s.update(target_strings)
-                    s.update(new_strings)
-
-                    merged_list = sorted(list(s))
-                    merged_dict = merge(target_dicts + new_dicts)
-                    if len(merged_dict) > 0:
-                        merged_list.append(merged_dict)
-                    final_dict[key] = merged_list
-                elif value is None:
-                    continue
+                    merged[key] = value.copy()
                 else:
-                    message = " ".join(
-                        [
-                            "Can't merge the key: '{key}' because it will override the previous value.",
-                            "Only lists and dicts can be merged. The type obtained was: {type}",
-                        ]
-                    ).format(key=key, type=type(value))
-                    raise ValueError(message)
-            elif value is not None:
-                final_dict[key] = value
-    merge_dependencies_version_specifications(final_dict, key_to_merge="dependencies")
-    return final_dict
+                    merged[key] = value
+            else:
+                # Key already exists, need to merge
+                existing_value = merged[key]
+                
+                if isinstance(existing_value, dict) and isinstance(value, dict):
+                    # Recursively merge dictionaries
+                    merged[key] = merge([existing_value, value], keys_to_skip=())
+                elif isinstance(existing_value, list) and isinstance(value, list):
+                    # Concatenate lists
+                    merged[key] = existing_value + value
+                else:
+                    # Replace with new value
+                    merged[key] = value
+    
+    return merged
 
 
 def merge_dependencies_version_specifications(yaml_dict, key_to_merge, pip=False):
