@@ -91,16 +91,14 @@ def bash_and_fish_add_path(value: List[str]) -> str:
     return "\n".join(f"add_path {shlex.quote(entry)}" for entry in reversed(value))
 
 
-def cmd_add_path(value: List[str]) -> str:
+def cmd_add_path(value: List[str]) ->str:
     """Renders the code to add directories to the path for bash and fish.
 
     :param value: A list of values to prepend to the path.
     :return: The code to prepend to path.
     """
-    path_value = list_prepend(
-        "PATH", reversed(value), separator=";", variable_template="%{variable_name}%"
-    )
-    return f'set "PATH={path_value}"'
+    """TODO: Implement this function"""
+    pass
 
 
 def bash_variable(variable_name: str, value: str):
@@ -328,12 +326,9 @@ def deactivate_body(
 
     def unset_variable(variable_name: str, value: Value) -> str:
         if variable_name == "PATH":
-            assert isinstance(value, List)
-            return remove_path(value)
-
-        return variable_unset_renderer(variable_name)
-
-    return "\n".join(
+    def unset_variable(variable_name: str, value: Value) ->str:
+        """TODO: Implement this function"""
+        pass
         unset_variable(name, value) for name, value in sorted(environment.items())
     )
 

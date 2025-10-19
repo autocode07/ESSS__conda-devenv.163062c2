@@ -168,16 +168,8 @@ def separate_strings_from_dicts(elements):
     :param List[Union[str, Dict[str, str]]] elements:
     :rtype: Tuple[List[str], List[Dict[str, str]]]
     """
-    all_strs = []
-    all_dicts = []
-    for item in elements:
-        if isinstance(item, str):
-            all_strs.append(item)
-        elif isinstance(item, dict):
-            all_dicts.append(item)
-        else:
-            raise RuntimeError(f"Only strings and dicts are supported, got: {item!r}")
-    return all_strs, all_dicts
+    """TODO: Implement this function"""
+    pass
 
 
 def merge(dicts, keys_to_skip=("name",)):
@@ -491,7 +483,7 @@ def get_env_name(args, output_filename, conda_yaml_dict=None):
 
 def _get_envs_dirs_from_conda():
     from conda.base.context import context
-
+    
     return context.envs_dirs
 
 
